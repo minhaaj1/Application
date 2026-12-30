@@ -4,7 +4,7 @@ WORKDIR /app
 RUN addgroup --system app && adduser --system --ingroup app app
 COPY requirements.txt .
 RUN python -m pip install --no-cache-dir --upgrade pip && python -m pip install --no-cache-dir --force-reinstall "setuptools>=78.1.1" && python -m pip install --no-cache-dir -r requirements.txt
-RUN find / -xdev \( -name 'setuptools-[0-6]*.dist-info' -o -name 'setuptools-[0-6]*.egg-info' -o -name 'setuptools-7[0-7]*.dist-info' -o -name 'setuptools-7[0-7]*.egg-info' \) -exec rm -rf {} + 2>/dev/null || true
+RUN find / -xdev \( -name 'setuptools-*.whl' -o -name 'setuptools-[0-6]*.dist-info' -o -name 'setuptools-[0-6]*.egg-info' -o -name 'setuptools-7[0-7]*.dist-info' -o -name 'setuptools-7[0-7]*.egg-info' \) -exec rm -rf {} + 2>/dev/null || true
 COPY app.py .
 COPY templates/ templates/
 COPY static/ static/
