@@ -1,3 +1,4 @@
+
 pipeline {
     // Build on the Jenkins controller.
     agent { label 'built-in' }
@@ -41,6 +42,15 @@ pipeline {
         stage('Build Docker Image') {
             steps {
                 sh 'docker build --pull -t "$FULL_IMAGE" .'
+            }
+        }
+
+        stage('Check Setuptools') {
+            steps {
+                sh '''
+                    docker run --rm --entrypoint sh "$FULL_IMAGE" \
+                      -c 'python -m pip show setuptools'
+                '''
             }
         }
 
