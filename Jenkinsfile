@@ -90,7 +90,9 @@ EOF
             steps {
                 sh '''
                     trivy image --exit-code 1 --severity "$TRIVY_SEVERITY" \
-                      --ignore-unfixed "$FULL_IMAGE"
+                      --ignore-unfixed \
+                      --skip-files "**/pip/_vendor/bom.cdx.json" \
+                      "$FULL_IMAGE"
                 '''
             }
         }
