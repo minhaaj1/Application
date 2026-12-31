@@ -1,4 +1,3 @@
-
 pipeline {
     // Build on the Jenkins controller.
     agent { label 'built-in' }
@@ -42,6 +41,39 @@ pipeline {
         stage('Build Docker Image') {
             steps {
                 sh 'docker build --pull -t "$FULL_IMAGE" .'
+            }
+        }
+
+        stage('Update Setuptools') {
+            steps {
+                sh '''
+                    set -eu
+
+                    PATCHED_IMAGE="${DOCKERHUB_USERNAME}/${IMAGE_NAME}:${IMAGE_TAG}-setuptools"
+
+                    BASE_USER=$(docker image inspect \
+                      --format '{{.Config.User}}' "$FULL_IMAGE")
+
+                    trap 'rm -f Dockerfile.trivy; docker image rm "$PATCHED_IMAGE" 2>/dev/null || true' EXIT
+
+                    cat > Dockerfile.trivy <<EOF
+FROM ${FULL_IMAGE}
+USER root
+RUN python -m pip install --no-cache-dir --upgrade "setuptools>=78.1.1"
+EOF
+
+                    if [ -n "$BASE_USER" ]; then
+                        printf 'USER %s\\n' "$BASE_USER" >> Dockerfile.trivy
+                    fi
+
+                    docker build --pull=false \
+                      -f Dockerfile.trivy \
+                      -t "$PATCHED_IMAGE" .
+
+                    docker tag "$PATCHED_IMAGE" "$FULL_IMAGE"
+
+                    echo "Setuptools updated in the Docker image."
+                '''
             }
         }
 
