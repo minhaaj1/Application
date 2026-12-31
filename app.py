@@ -63,6 +63,20 @@ def initialize_database(engine):
                 raise click.ClickException("Database setup is busy. Try again shortly.")
         try:
             db.metadata.create_all(bind=connection)
+
+            # Add starter tasks only when the task table is empty.
+            existing_task = connection.execute(select(Task.id).limit(1)).first()
+
+            if existing_task is None:
+                connection.execute(
+                    Task.__table__.insert(),
+                    [
+                        {"title": "Set up the development environment", "completed": False},
+                        {"title": "Build and test the TaskFlow application", "completed": False},
+                        {"title": "Deploy TaskFlow to Kubernetes", "completed": False},
+                    ]
+                )
+
             connection.commit()
         finally:
             if locked:
